@@ -1,1 +1,1 @@
-# cognitive-rheology
+# emotional-inertia
