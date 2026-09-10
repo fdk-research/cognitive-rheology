@@ -1,0 +1,225 @@
+<title>Le τ individuel</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --surface:#fcfcfb; --page:#f7f7f4; --ink:#0b0b0b; --ink-2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --ring:rgba(11,11,11,.10);
+  --s1:#2a78d6; --s1-soft:#9ec5f4; --s2:#eb6834; --s2-soft:#f6b39a;
+  --seq0:#eef4fc; --seq1:#cde2fb; --seq2:#9ec5f4; --seq3:#6da7ec; --seq4:#3987e5; --seq5:#256abf; --seq6:#184f95; --seq7:#0d366b;
+  --nan:#f1f0ec;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --surface:#1a1a19; --page:#111110; --ink:#ffffff; --ink-2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --axis:#383835; --ring:rgba(255,255,255,.10);
+    --s1:#3987e5; --s1-soft:#1c5cab; --s2:#d95926; --s2-soft:#8a3a1a;
+    --seq0:#1f2a38; --seq1:#184f95; --seq2:#1c5cab; --seq3:#256abf; --seq4:#2a78d6; --seq5:#5598e7; --seq6:#86b6ef; --seq7:#cde2fb;
+    --nan:#232322;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --surface:#1a1a19; --page:#111110; --ink:#ffffff; --ink-2:#c3c2b7; --muted:#898781;
+  --grid:#2c2c2a; --axis:#383835; --ring:rgba(255,255,255,.10);
+  --s1:#3987e5; --s1-soft:#1c5cab; --s2:#d95926; --s2-soft:#8a3a1a;
+  --seq0:#1f2a38; --seq1:#184f95; --seq2:#1c5cab; --seq3:#256abf; --seq4:#2a78d6; --seq5:#5598e7; --seq6:#86b6ef; --seq7:#cde2fb;
+  --nan:#232322;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+main{max-width:1180px;margin:0 auto;padding:40px 24px 64px}
+header{max-width:68ch;margin-bottom:28px}
+.eyebrow{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+h1{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;font-weight:600;font-size:34px;line-height:1.1;margin:0 0 12px;text-wrap:balance}
+.lede{margin:0;color:var(--ink-2);max-width:62ch}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:28px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--ring);padding:18px 18px 14px}
+.panel h2{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;font-weight:600;font-size:18px;margin:0 0 2px;text-wrap:balance}
+.panel h2 span{color:var(--muted);font-weight:500;margin-right:8px}
+.sub{margin:0 0 12px;font-size:13px;color:var(--ink-2)}
+.chart{width:100%;overflow-x:auto}
+svg{display:block;width:100%;height:auto;font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.tick{fill:var(--muted);font-size:11px}
+.axis-label{fill:var(--ink-2);font-size:11.5px}
+.gridline{stroke:var(--grid);stroke-width:1}
+.baseline{stroke:var(--axis);stroke-width:1}
+.note{fill:var(--ink-2);font-size:12px}
+.strong{fill:var(--ink);font-weight:500}
+.cap{font-size:13px;color:var(--ink-2);margin:10px 0 0;max-width:60ch}
+.cap b{color:var(--ink);font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--ink-2)}
+.legend li{display:flex;align-items:center;gap:7px}
+.key{width:18px;height:2px;border-radius:1px}
+.key.dot{width:9px;height:9px;border-radius:50%}
+.scale{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2);margin-top:8px;font-family:"IBM Plex Mono",ui-monospace,monospace}
+.ramp{flex:1;max-width:220px;height:10px;background:linear-gradient(90deg,var(--seq1),var(--seq4),var(--seq7))}
+details{margin-top:10px;font-size:13px}
+summary{cursor:pointer;color:var(--ink-2)}
+table{border-collapse:collapse;margin-top:8px;font-size:12.5px;font-variant-numeric:tabular-nums;font-family:"IBM Plex Mono",ui-monospace,monospace}
+th,td{padding:3px 8px;border-bottom:1px solid var(--grid);text-align:right}
+th:first-child,td:first-child{text-align:left;font-family:"IBM Plex Sans",system-ui,sans-serif}
+th{color:var(--muted);font-weight:500}
+.tw{overflow-x:auto}
+.hit{fill:transparent;cursor:pointer}
+.hit:focus{outline:none}
+.hit:focus + .mark, .hit:hover + .mark{stroke:var(--ink);stroke-width:1.5}
+.cell:hover, .cell:focus{stroke:var(--ink);stroke-width:1.5;outline:none}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--ring);box-shadow:0 2px 10px rgba(0,0,0,.12);padding:6px 9px;font-size:12.5px;line-height:1.35;border-radius:3px;display:none;z-index:10;max-width:260px}
+#tip b{font-weight:500;font-size:13.5px}
+#tip small{color:var(--ink-2)}
+footer{margin-top:36px;max-width:72ch;font-size:13px;color:var(--ink-2)}
+footer code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px}
+@media (prefers-reduced-motion:no-preference){.mark,.cell{transition:stroke-width .08s}}
+</style>
+
+<main>
+<header>
+  <p class="eyebrow">Démonstration · trois panneaux, chacun avec son témoin</p>
+  <h1>Le τ individuel</h1>
+  <p class="lede">Une personne a-t-elle un temps de relaxation de l'humeur qui lui est propre ? Un sujet suivi 239 jours, quarante personnes suivies un mois, et la question de ce que change la fréquence à laquelle on interroge.</p>
+</header>
+
+<div class="panels">
+
+<!-- ================= (a) heatmap ================= -->
+<section class="panel" aria-labelledby="ha">
+  <h2 id="ha"><span>a</span>Un sujet, 239 jours — τ par bloc et par item</h2>
+  <p class="sub">Kossakowski · six blocs de 40 jours · vingt items d'humeur · cellules lues seulement si ω &gt; 0,3</p>
+  <div class="chart" id="ca"></div>
+  <div class="scale"><span>1 h</span><div class="ramp"></div><span>60 h</span><span style="margin-left:10px">échelle log</span></div>
+  <p class="cap">τ médian <b>7,2 h</b>. Temps mélangé : ω tombe à 0,14 et τ au plancher — <b>rien ne survit</b>. Sur les mêmes horodatages, un τ simulé à 7,2 h est retrouvé à <b>6,8 h</b>. Les blocs suivent le sevrage : la dose passe de 150 à 0 mg entre les blocs 1 et 4.</p>
+  <details><summary>Voir les données</summary><div class="tw" id="ta"></div></details>
+</section>
+
+<!-- ================= (b) scatter ================= -->
+<section class="panel" aria-labelledby="hb">
+  <h2 id="hb"><span>b</span>Quarante personnes — deux méthodes sans rien en commun</h2>
+  <p class="sub">FISCHER · τ par personne, moyenné sur 22 items · vraisemblance exacte contre variogramme</p>
+  <div class="chart" id="cb"></div>
+  <p class="cap">Les deux estimateurs désignent les mêmes personnes comme lentes ou rapides : <b>r = 0,74</b>, et <b>0,86</b> une fois exigé ω &gt; 0,3. Médianes 9 h et 10 h. Le lag-1, qui ne sépare pas ω de τ, ne donnait que 0,28.</p>
+  <details><summary>Voir les données</summary><div class="tw" id="tb"></div></details>
+</section>
+
+<!-- ================= (c) decimation ================= -->
+<section class="panel" aria-labelledby="hc">
+  <h2 id="hc"><span>c</span>Ce que change l'intervalle d'échantillonnage</h2>
+  <p class="sub">Kossakowski décimé · un enregistrement sur k · témoin simulé à τ = 7 h sur les mêmes horodatages</p>
+  <div class="chart" id="cc"></div>
+  <ul class="legend">
+    <li><span class="key" style="background:var(--s1)"></span>vraisemblance, réel</li>
+    <li><span class="key" style="background:var(--s1-soft)"></span>vraisemblance, témoin</li>
+    <li><span class="key" style="background:var(--s2)"></span>variogramme, réel</li>
+    <li><span class="key" style="background:var(--s2-soft)"></span>variogramme, témoin</li>
+  </ul>
+  <p class="cap">Les deux témoins restent à 7 h : <b>décimer ne biaise aucun estimateur</b>. Sur le réel, la vraisemblance — dominée par les voisins — monte de 10 à 43 h quand on lui retire l'échelle rapide ; le variogramme, qui pèse toutes les paires jusqu'à 72 h, lit 20–25 h d'emblée. Un modèle à deux composantes, ajusté ensuite, les nomme : <b>τ ≈ 1,9 h et τ ≈ 27–31 h</b>, la lente portant un tiers de la variance — 15 items sur 20, robuste au retrait du sevrage, témoin apparié récupéré.</p>
+  <details><summary>Voir les données</summary><div class="tw" id="tc"></div></details>
+</section>
+
+</div>
+
+<footer>
+  Estimateurs : maximum de vraisemblance exact (Ornstein–Uhlenbeck + couche d'erreur blanche, espacement irrégulier, <code>taulib.tau_ml</code>) et variogramme à palier fixé (<code>vario2.tau_vario2</code>), tous deux validés sur vérités connues avant usage. Scripts : <code>kossa.py</code>, <code>kossa_omega.py</code>, <code>fischer_omega.py</code>, <code>third2.py</code>, <code>push.py</code>. Données : Kossakowski &amp; Wichers (ESM, 1 sujet), Fisher (ESM, 40 personnes).
+</footer>
+</main>
+<div id="tip" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+const A={"items":["mood_irritat","mood_anxious","pat_restl","pat_concent","mood_relaxed","pat_agitate","mood_suspic","pat_worry","mood_lonely","mood_guilty","mood_down","se_ashamed","se_handle","mood_satisfi","se_selfdoub","mood_enthus","mood_doubt","se_selflike","mood_cheerf","mood_strong"],"blocks":[0,1,2,3,4,5],"tau":[[1.9,1.6,1.5,0.7,2.3,14.8],[6.7,1.2,null,null,2.9,0.5],[2.8,1.4,2.0,1.2,6.0,12.5],[null,2.4,2.5,17.3,6.1,2.0],[3.4,1.8,2.1,0.6,10.7,14.6],[1.6,3.7,3.2,0.8,9.6,11.3],[2.9,0.2,12.2,1.4,6.0,23.2],[12.3,6.2,15.7,6.6,6.1,5.3],[6.8,1.8,null,17.5,5.6,22.3],[null,null,null,59.9,6.8,2.0],[3.7,4.3,25.1,19.2,6.1,7.6],[null,1.8,5.6,9.3,null,9.7],[null,8.4,null,22.8,6.3,6.5],[5.9,null,8.2,14.4,5.8,15.7],[1.5,2.4,30.0,12.9,6.6,14.6],[10.8,5.2,12.8,10.1,6.7,12.1],[4.7,5.1,20.8,15.0,6.0,20.1],[null,1.6,33.7,19.4,8.8,10.7],[7.3,null,15.7,21.9,9.1,12.1],[3.2,null,19.7,26.2,8.2,14.3]]};
+const DOSE=[150,73,12,0,0,0];
+const LABEL={mood_irritat:"irritable",mood_anxious:"anxieux",pat_restl:"agité",pat_concent:"concentré",mood_relaxed:"détendu",pat_agitate:"nerveux",mood_suspic:"méfiant",pat_worry:"inquiet",mood_lonely:"seul",mood_guilty:"coupable",mood_down:"abattu",se_ashamed:"honteux",se_handle:"fait face",mood_satisfi:"satisfait",se_selfdoub:"doute de soi",mood_enthus:"enthousiaste",mood_doubt:"doute",se_selflike:"s'aime",mood_cheerf:"gai",mood_strong:"fort"};
+const B={"points":[{"id":"P001","ml":6.83,"vario":6.38},{"id":"P009","ml":9.61,"vario":7.95},{"id":"P010","ml":20.1,"vario":28.47},{"id":"P012","ml":5.36,"vario":5.72},{"id":"P013","ml":6.7,"vario":5.88},{"id":"P014","ml":8.36,"vario":14.2},{"id":"P019","ml":10.59,"vario":10.17},{"id":"P021","ml":14.98,"vario":8.47},{"id":"P023","ml":3.23,"vario":4.37},{"id":"P025","ml":17.56,"vario":18.45},{"id":"P033","ml":12.62,"vario":13.42},{"id":"P037","ml":10.72,"vario":18.21},{"id":"P040","ml":10.45,"vario":6.96},{"id":"P048","ml":11.45,"vario":16.21},{"id":"P068","ml":19.07,"vario":16.64},{"id":"P072","ml":22.59,"vario":15.62},{"id":"P074","ml":8.38,"vario":10.3},{"id":"P075","ml":20.71,"vario":16.41},{"id":"P100","ml":5.23,"vario":8.44},{"id":"P111","ml":6.68,"vario":10.69},{"id":"P113","ml":10.08,"vario":6.71},{"id":"P115","ml":13.53,"vario":12.41},{"id":"P117","ml":6.07,"vario":8.55},{"id":"P127","ml":8.85,"vario":10.19},{"id":"P137","ml":6.57,"vario":10.94},{"id":"P139","ml":7.63,"vario":10.53},{"id":"P145","ml":9.34,"vario":13.2},{"id":"P160","ml":8.86,"vario":5.95},{"id":"P163","ml":6.59,"vario":8.06},{"id":"P169","ml":6.18,"vario":9.13},{"id":"P202","ml":6.08,"vario":9.05},{"id":"P203","ml":21.5,"vario":22.4},{"id":"P204","ml":6.42,"vario":12.75},{"id":"P215","ml":6.52,"vario":7.43},{"id":"P217","ml":19.59,"vario":12.93},{"id":"p003","ml":9.93,"vario":8.49},{"id":"p004","ml":7.45,"vario":8.2},{"id":"p006","ml":7.83,"vario":6.2},{"id":"p007","ml":20.06,"vario":15.62},{"id":"p008","ml":17.05,"vario":12.05}],"r":0.74,"r_floor":0.86,"n":40};
+const C={"interval":[2.0,5.1,10.3,16.5,22.3],"ml_real":[10.0,26.4,25.3,43.2,31.1],"vario_real":[23.1,36.6,23.9,18.9,21.5],"ml_ctrl":[7.0,6.6,7.0,6.1,4.6],"vario_ctrl":[7.0,6.9,7.0,8.3,8.9],"ctrl_true":7.0};
+
+const NS="http://www.w3.org/2000/svg";
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+const txt=(x,y,s,cls,a)=>{const t=el("text",Object.assign({x,y,class:cls},a||{}));t.textContent=s;return t;};
+const tip=document.getElementById("tip");
+function showTip(ev,lines){tip.replaceChildren();lines.forEach((l,i)=>{const n=document.createElement(i===0?"b":"div");if(i>0&&l.small){const s=document.createElement("small");s.textContent=l.text;n.appendChild(s);}else n.textContent=l.text||l;tip.appendChild(n);if(i===0)tip.appendChild(document.createElement("br"));});tip.style.display="block";moveTip(ev);}
+function moveTip(ev){const x=(ev.clientX||0)+14,y=(ev.clientY||0)+14;tip.style.left=Math.min(x,innerWidth-tip.offsetWidth-8)+"px";tip.style.top=Math.min(y,innerHeight-tip.offsetHeight-8)+"px";}
+function hideTip(){tip.style.display="none";}
+function bind(node,lines){node.addEventListener("pointerenter",e=>showTip(e,lines));node.addEventListener("pointermove",moveTip);node.addEventListener("pointerleave",hideTip);node.addEventListener("focus",e=>{const r=node.getBoundingClientRect();showTip({clientX:r.left+r.width/2,clientY:r.top+r.height/2},lines);});node.addEventListener("blur",hideTip);}
+const fmt=v=>v==null?"—":v.toLocaleString("fr-FR",{maximumFractionDigits:1});
+function table(host,head,rows){const t=document.createElement("table");const tr=document.createElement("tr");head.forEach(h=>{const th=document.createElement("th");th.textContent=h;tr.appendChild(th);});t.appendChild(tr);rows.forEach(r=>{const tr=document.createElement("tr");r.forEach(c=>{const td=document.createElement("td");td.textContent=c;tr.appendChild(td);});t.appendChild(tr);});host.appendChild(t);}
+
+/* ---------- (a) heatmap ---------- */
+(function(){
+  const rows=A.items.length, cols=6, L=112, T=44, cw=54, ch=20, gap=2, W=L+cols*cw+16, H=T+rows*ch+34;
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"Carte des τ par bloc et par item"},document.getElementById("ca"));
+  const seq=["--seq1","--seq2","--seq3","--seq4","--seq5","--seq6","--seq7"];
+  const lo=Math.log(1),hi=Math.log(60);
+  const color=v=>{const f=Math.max(0,Math.min(1,(Math.log(v)-lo)/(hi-lo)));return `var(${seq[Math.round(f*(seq.length-1))]})`;};
+  for(let j=0;j<cols;j++){svg.appendChild(txt(L+j*cw+cw/2,14,"bloc "+(j+1),"tick",{"text-anchor":"middle"}));svg.appendChild(txt(L+j*cw+cw/2,28,DOSE[j]+" mg","tick",{"text-anchor":"middle"}));}
+  svg.appendChild(txt(L-6,28,"dose","tick",{"text-anchor":"end"}));
+  A.items.forEach((it,i)=>{
+    svg.appendChild(txt(L-8,T+i*ch+ch/2+4,LABEL[it]||it,"axis-label",{"text-anchor":"end"}));
+    for(let j=0;j<cols;j++){
+      const v=A.tau[i][j];const r=el("rect",{x:L+j*cw+gap/2,y:T+i*ch+gap/2,width:cw-gap,height:ch-gap,fill:v==null?"var(--nan)":color(v),class:"cell",tabindex:0,role:"img","aria-label":`${LABEL[it]||it}, bloc ${j+1}: ${v==null?"non lu":fmt(v)+" h"}`},svg);
+      bind(r,[{text:v==null?"non lu (ω ≤ 0,3)":fmt(v)+" h"},{text:(LABEL[it]||it)+" · bloc "+(j+1)+" · "+DOSE[j]+" mg",small:true}]);
+    }
+  });
+  svg.appendChild(txt(L,H-8,"τ en heures, rampe logarithmique · gris : pas de processus détecté","note"));
+  table(document.getElementById("ta"),["item","bloc 1","bloc 2","bloc 3","bloc 4","bloc 5","bloc 6"],A.items.map((it,i)=>[LABEL[it]||it,...A.tau[i].map(fmt)]));
+})();
+
+/* ---------- (b) scatter ---------- */
+(function(){
+  const W=460,H=400,L=54,R=18,T=18,Bm=48,pw=W-L-R,ph=H-T-Bm;
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"τ par vraisemblance contre τ par variogramme, 40 personnes"},document.getElementById("cb"));
+  const lo=Math.log(3),hi=Math.log(32);
+  const X=v=>L+(Math.log(v)-lo)/(hi-lo)*pw, Y=v=>T+ph-(Math.log(v)-lo)/(hi-lo)*ph;
+  const ticks=[3,5,10,20,30];
+  ticks.forEach(t=>{el("line",{x1:X(t),x2:X(t),y1:T,y2:T+ph,class:"gridline"},svg);el("line",{x1:L,x2:L+pw,y1:Y(t),y2:Y(t),class:"gridline"},svg);svg.appendChild(txt(X(t),T+ph+16,String(t),"tick",{"text-anchor":"middle"}));svg.appendChild(txt(L-8,Y(t)+4,String(t),"tick",{"text-anchor":"end"}));});
+  el("line",{x1:L,x2:L+pw,y1:T+ph,y2:T+ph,class:"baseline"},svg);el("line",{x1:L,x2:L,y1:T,y2:T+ph,class:"baseline"},svg);
+  el("line",{x1:X(3),y1:Y(3),x2:X(32),y2:Y(32),stroke:"var(--axis)","stroke-width":1},svg);
+  svg.appendChild(txt(X(26),Y(26)-8,"identité","tick",{"text-anchor":"end"}));
+  svg.appendChild(txt(L+pw/2,H-6,"τ par vraisemblance (h)","axis-label",{"text-anchor":"middle"}));
+  const yl=txt(14,T+ph/2,"τ par variogramme (h)","axis-label",{"text-anchor":"middle",transform:`rotate(-90 14 ${T+ph/2})`});svg.appendChild(yl);
+  B.points.forEach(p=>{
+    const hit=el("circle",{cx:X(p.ml),cy:Y(p.vario),r:12,class:"hit",tabindex:0,role:"img","aria-label":`${p.id}: ${fmt(p.ml)} h par vraisemblance, ${fmt(p.vario)} h par variogramme`},svg);
+    el("circle",{cx:X(p.ml),cy:Y(p.vario),r:5,fill:"var(--s1)",stroke:"var(--surface)","stroke-width":2,class:"mark"},svg);
+    bind(hit,[{text:fmt(p.ml)+" h · "+fmt(p.vario)+" h"},{text:"personne "+p.id+" · vraisemblance · variogramme",small:true}]);
+  });
+  const n1=txt(L+pw-4,T+16,"r = 0,74","note strong",{"text-anchor":"end"});svg.appendChild(n1);
+  svg.appendChild(txt(L+pw-4,T+31,"0,86 avec ω > 0,3 · n = 40","note",{"text-anchor":"end"}));
+  table(document.getElementById("tb"),["personne","τ vraisemblance (h)","τ variogramme (h)"],B.points.map(p=>[p.id,fmt(p.ml),fmt(p.vario)]));
+})();
+
+/* ---------- (c) decimation ---------- */
+(function(){
+  const W=460,H=340,L=46,R=64,T=16,Bm=44,pw=W-L-R,ph=H-T-Bm;
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"τ estimé selon l'intervalle d'échantillonnage, réel et témoin"},document.getElementById("cc"));
+  const X=v=>L+(v/24)*pw, Y=v=>T+ph-(v/50)*ph;
+  [0,10,20,30,40,50].forEach(t=>{el("line",{x1:L,x2:L+pw,y1:Y(t),y2:Y(t),class:"gridline"},svg);svg.appendChild(txt(L-8,Y(t)+4,String(t),"tick",{"text-anchor":"end"}));});
+  [0,6,12,18,24].forEach(t=>{svg.appendChild(txt(X(t),T+ph+16,String(t),"tick",{"text-anchor":"middle"}));});
+  el("line",{x1:L,x2:L+pw,y1:T+ph,y2:T+ph,class:"baseline"},svg);
+  svg.appendChild(txt(L+pw/2,H-6,"intervalle médian entre observations (h)","axis-label",{"text-anchor":"middle"}));
+  svg.appendChild(txt(12,T+ph/2,"τ estimé (h)","axis-label",{"text-anchor":"middle",transform:`rotate(-90 12 ${T+ph/2})`}));
+  el("line",{x1:L,x2:L+pw,y1:Y(7),y2:Y(7),stroke:"var(--axis)","stroke-width":1},svg);
+  svg.appendChild(txt(L+4,Y(7)-5,"témoin : τ vrai = 7 h","tick"));
+  const series=[
+    {k:"ml_real",name:"vraisemblance, réel",col:"var(--s1)",lab:"vrais."},
+    {k:"vario_real",name:"variogramme, réel",col:"var(--s2)",lab:"vario."},
+    {k:"ml_ctrl",name:"vraisemblance, témoin",col:"var(--s1-soft)",lab:"témoin"},
+    {k:"vario_ctrl",name:"variogramme, témoin",col:"var(--s2-soft)",lab:"témoin"}];
+  series.forEach(s=>{
+    const d=C.interval.map((x,i)=>`${i?"L":"M"}${X(x)},${Y(C[s.k][i])}`).join(" ");
+    el("path",{d,fill:"none",stroke:s.col,"stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"},svg);
+  });
+  series.forEach(s=>{
+    C.interval.forEach((x,i)=>{
+      const v=C[s.k][i];
+      const hit=el("circle",{cx:X(x),cy:Y(v),r:12,class:"hit",tabindex:0,role:"img","aria-label":`${s.name}, intervalle ${fmt(x)} h : ${fmt(v)} h`},svg);
+      el("circle",{cx:X(x),cy:Y(v),r:4.5,fill:s.col,stroke:"var(--surface)","stroke-width":2,class:"mark"},svg);
+      bind(hit,[{text:fmt(v)+" h"},{text:s.name+" · intervalle "+fmt(x)+" h",small:true}]);
+    });
+    const last=C[s.k][C[s.k].length-1];
+    if(s.k==="ml_real"||s.k==="vario_real")svg.appendChild(txt(X(22.3)+9,Y(last)+4,s.lab,"note strong"));
+  });
+  svg.appendChild(txt(X(22.3)+9,Y(6.3)+4,"témoins","note"));
+  table(document.getElementById("tc"),["intervalle (h)","vraisemblance réel","variogramme réel","vraisemblance témoin","variogramme témoin"],C.interval.map((x,i)=>[fmt(x),fmt(C.ml_real[i]),fmt(C.vario_real[i]),fmt(C.ml_ctrl[i]),fmt(C.vario_ctrl[i])]));
+})();
+})();
+</script>

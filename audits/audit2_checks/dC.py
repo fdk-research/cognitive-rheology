@@ -1,0 +1,43 @@
+import os as _os, sys as _sys
+_HERE = _os.path.dirname(_os.path.abspath(__file__)); _sys.path.insert(0, _HERE)
+DATA = _os.environ.get("DATA_DIR", _os.path.join(_HERE, "..", "data"))   # see README: put datasets under data/
+import numpy as np, pandas as pd, warnings; warnings.simplefilter("ignore")
+print("=== NEPAL")
+d=pd.read_csv(f"{DATA}/NEPAL_2024/0040_nepal_ts.tsv",sep="\t")
+print(len(d),"rows; persons",d.id.nunique(),"; dup (id,date):",d.duplicated(["id","date"]).sum())
+CAND=["affect","nervous","worrying","depressed","anhedonia","stressed","feel_good","social_level"]
+for c in CAND: print(f"  {c:14s} dtype={str(d[c].dtype):8s} numeric coverage={pd.to_numeric(d[c],errors='coerce').notna().mean():.3f}  sample={d[c].dropna().unique()[:5]}")
+dd=pd.to_datetime(d.date,errors="coerce"); print("date parse fail:",dd.isna().sum(),"range",dd.min(),dd.max(),"days per person median",d.groupby("id").date.nunique().median(), "rows per person median", d.groupby("id").size().median())
+print("day col range",d.day.min(),d.day.max(),"beep uniq",sorted(d.beep.dropna().unique())[:5])
+print("\n=== BAILON")
+b=pd.read_csv(f"{DATA}/BAILON_2020/0018_bailon_ts.tsv",sep="\t")
+print(len(b),"rows; persons",b.id.nunique(), "cols",b.columns.tolist())
+t=pd.to_datetime(b.timestamp_answer,errors="coerce",utc=True); print("answer parse fail",t.isna().sum(),"range",t.min(),t.max())
+print("valence==valence_slider_initial share:",(b.valence==b.valence_slider_initial).mean().round(3)," arousal==initial:",(b.arousal==b.arousal_slider_initial).mean().round(3))
+print("valence range",b.valence.min(),b.valence.max(),"arousal",b.arousal.min(),b.arousal.max(),"nan val",b.valence.isna().sum())
+b["h"]=(t-t.min()).dt.total_seconds()/3600; b=b.dropna(subset=["h","valence","arousal"]).sort_values(["id","h"])
+print("dup (id,h):",b.duplicated(["id","h"]).sum(), " dup (id, timestamp_issued):", b.duplicated(["id","timestamp_issued"]).sum())
+g=b.groupby("id"); gaps=g.h.diff().dropna(); print("gap median",gaps.median().round(2),"q10",gaps.quantile(.1).round(2),"q90",gaps.quantile(.9).round(1),"min",gaps.min().round(4))
+core=[p for p,q in g if len(q.drop_duplicates('h'))>=200 and (q.h.max()-q.h.min())>=45*24]; print("core persons",len(core))
+print("input_method",b.input_method.value_counts().to_dict())
+print("\n=== JANG")
+x=pd.read_excel(f"{DATA}/JANG/Emotion Diary.xlsx")
+print(x.columns.tolist(), len(x)); print(x.dtypes.to_string()); print(x.head(3).to_string())
+idc=[c for c in x.columns if "key" in str(c).lower()][0]
+D=pd.to_datetime(x["Date"],errors="coerce"); print("date parse fail",D.isna().sum(),"range",D.min(),D.max())
+print("dup (id,Date):",x.duplicated([idc,"Date"]).sum()," persons",x[idc].nunique())
+x["D"]=D; sp=x.groupby(idc).D.agg(["min","max","count"]); sp["span"]=(sp["max"]-sp["min"]).dt.days; print("span days median",sp.span.median(),"count median",sp["count"].median())
+# daily gaps
+x=x.sort_values([idc,"D"]); gp=x.groupby(idc).D.diff().dt.total_seconds().dropna()/3600; print("gap hours: median",gp.median(),"share==24h",(gp==24).mean().round(3),"share 0",(gp==0).mean().round(3),"max",gp.max())
+# the ns->h conversion used in the scripts
+g0=x[x[idc]==x[idc].iloc[0]].D.values; print("astype(datetime64[h]) diff sample:",np.diff(g0.astype("datetime64[h]").astype(float))[:5])
+print("\n=== KOSSA date parsing")
+K=pd.read_csv(f"{DATA}/Kossakowski/ESMdata.csv")
+print(len(K),"rows; cols with day/beep:",[c for c in K.columns if 'day' in c.lower() or 'beep' in c.lower()][:6])
+ts=pd.to_datetime(K.date+" "+K.resptime_s,format="%d/%m/%y %H:%M:%S",errors="coerce")
+print("parse fail (dropped by coerce):",ts.isna().sum(), "; date sample",K.date.iloc[:3].tolist(), K.resptime_s.iloc[:3].tolist())
+K["h"]=(ts-ts.min()).dt.total_seconds()/3600
+ok=ts.notna(); Ks=K[ok].sort_values("h")
+print("is order by parsed time == order by (dayno,beepno)?", (np.diff(Ks.dayno.values*100+Ks.beepno.values)>0).all(), "violations:",(np.diff(Ks.dayno.values*100+Ks.beepno.values)<=0).sum())
+print("dup h:",Ks.h.duplicated().sum(),"; span days",Ks.h.max()/24, "; dayno range",K.dayno.min(),K.dayno.max())
+print("phase NaN:",K.phase.isna().sum(), "rows with mood_relaxed non-null",K.mood_relaxed.notna().sum())
