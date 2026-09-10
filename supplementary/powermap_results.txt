@@ -1,0 +1,16 @@
+test-retest of the person-level tau (one-scale ML, averaged over items); 60 persons x 3 reps per cell
+truth: 2 h + 30 h per person, slow share 0.36, item reliability 0.7, spread of log tau_slow 0.6
+
+items interval h  span d    obs  reliability  +/- SE
+    6        3.0      30    160         0.37    0.07
+    6        3.0      90    480         0.63    0.04
+   12        3.0      30    160         0.37    0.02
+   12        3.0      90    480         0.81    0.03
+   12        1.5      30    320         0.55    0.10
+   12        1.5      90    960         0.76    0.07
+   24        3.0      40    213         0.70    0.07
+   24        3.0      90    480         0.88    0.03
+   12        6.0      90    240         0.70    0.03
+   12       24.0     180    120         0.39    0.06
+
+FISCHER sits near (24 items, 6-7 h, 40 d); Kossakowski near (20 items, 2 h, 240 d, one person).

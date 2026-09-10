@@ -281,3 +281,25 @@ près (33 personnes, 72 j, 3,5 h) mais avec deux items ; il confirme sans tranch
 ⚠️ **Pour le manuscrit viscoélastique** : la phrase ajoutée en §4.1 (« an ordinal measurement model … puts it lower still at θ = 0.05 … equilibrium weight of 5% … the defensible figure ») et le highlight n°5 (« holds 5% ») reposent sur le défaut 1. Sous forçage intra-personne, le modèle ordinal ne résout pas le couplage sur PILS. À reformuler — proposition à valider avant intégration.
 
 **Défaut 7 résolu (`defect7.py`) — nuls détrendés comme le réel.** Bailon : une échelle 0/33, Kossakowski-chez-tous **1/33** (brut : 7/33) ; réel détrendé 6/33 — dépasse les deux à traitement égal. JANG : un τ vrai de 50 h revient à **31 h** sous détrendage de 30 j (−38 %), 2 + 50 h à 16 h ; le 23 h réel correspond donc à ~30–40 h sous-jacents, cohérent avec Kossakowski. Le détrendage coûte l'essentiel de la puissance contre une composante de 30 h : les comptes de prévalence sont des planchers.
+
+
+---
+
+## Complément 7 — la carte de puissance, refaite (`powermap.py`)
+
+Fiabilité test-retest entre personnes d'un τ de personne (ML à une échelle, moyenné sur les items) entre deux enregistrements indépendants du même design ; vérité à deux échelles 2 h + 30 h, part lente 0,36, fiabilité d'item 0,7, dispersion de log τ_lent 0,6 ; 60 personnes × 3 répétitions par case, erreur-type affichée (la première carte, sans erreur-type, était du bruit — défaut 7 de l'audit 1).
+
+| items | interval | span | occasions | test–retest reliability (± SE) |
+|---|---|---|---|---|
+| 6 | 3 h | 30 d | 160 | 0.37 ± 0.07 |
+| 12 | 3 h | 30 d | 160 | 0.37 ± 0.02 |
+| 12 | 1.5 h | 30 d | 320 | 0.55 ± 0.10 |
+| 24 | 3 h | 40 d | 213 | 0.70 ± 0.07 |
+| 6 | 3 h | 90 d | 480 | 0.63 ± 0.04 |
+| 12 | 6 h | 90 d | 240 | 0.70 ± 0.03 |
+| 12 | 3 h | 90 d | 480 | 0.81 ± 0.03 |
+| 12 | 1.5 h | 90 d | 960 | 0.76 ± 0.07 |
+| 24 | 3 h | 90 d | 480 | **0.88 ± 0.03** |
+| 12 | 24 h | 180 d | 120 | 0.39 ± 0.06 |
+
+**Lecture.** L'étendue d'abord : 30 j → 0,37 quel que soit le nombre d'items ; 90 j → 0,63–0,88. Les items ensuite : à 90 j, 6 / 12 / 24 items → 0,63 / 0,81 / 0,88. L'intervalle peu : 6 h (0,70) contre 3 h (0,81) à 90 j, et 1,5 h n'apporte rien de mesurable. Le quotidien n'est pas sauvé par la durée (0,39 à 180 j). Recommandation 5 de l'article réécrite : **trois mois, une douzaine d'items, quelques heures d'intervalle — dans cet ordre.**
